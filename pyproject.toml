@@ -1,50 +1,99 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "bldrx"
-version = "0.1.6"
-description = "CLI-first scaffold & template injector"
+version = "1.0.0"
+description = "Deterministic CLI scaffolder for injecting reusable CI/CD, lint, license, and project templates."
 readme = "README.md"
-requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [ { name = "VoxDroid", email = "izeno.contact@gmail.com" } ]
-keywords = ["scaffold", "template", "cli", "boilerplate", "project"]
+authors = [{ name = "VoxDroid" }]
+requires-python = ">=3.11"
+keywords = [
+    "cli",
+    "scaffolding",
+    "templates",
+    "boilerplate",
+    "ci-cd",
+    "developer-tools",
+    "reproducible-builds",
+]
 classifiers = [
-  "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.9",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
-  "Intended Audience :: Developers",
-  "Topic :: Software Development :: Build Tools",
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Code Generators",
+    "Typing :: Typed",
+]
+dependencies = [
+    "click>=8.1,<9.0",
+    "Jinja2>=3.1,<4.0",
 ]
 
 [project.urls]
+Homepage = "https://voxdroid.github.io/bldrx/"
 Repository = "https://github.com/VoxDroid/bldrx"
-Homepage = "https://github.com/VoxDroid/bldrx"
+Documentation = "https://voxdroid.github.io/bldrx/"
+Issues = "https://github.com/VoxDroid/bldrx/issues"
+Changelog = "https://github.com/VoxDroid/bldrx/blob/main/CHANGELOG.md"
 
 [project.scripts]
-bldrx = "bldrx.cli:cli"
+bldrx = "bldrx.cli:main"
 
-[tool.setuptools]
-include-package-data = true
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "coverage[toml]>=7.6",
+    "ruff>=0.8",
+    "mypy>=1.11",
+    "build>=1.2",
+    "twine>=5.0",
+]
 
-[tool.setuptools.packages]
-find = { exclude = ["assets*", "tests*"] }
+[tool.setuptools.packages.find]
+include = ["bldrx*"]
 
 [tool.setuptools.package-data]
-"bldrx" = ["templates/**/*"]
+bldrx = ["py.typed", "templates/**/*", "templates/**/.*"]
 
-[tool.isort]
-profile = "black"
+[tool.ruff]
+exclude = ["bldrx/templates"]
+target-version = "py311"
+line-length = 100
+src = ["bldrx", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "SIM", "C4", "RUF"]
+ignore = []
 
 [tool.mypy]
-# Minimal conservative configuration to get started with static typing checks
-ignore_missing_imports = true
 python_version = "3.11"
-show_error_codes = true
-files = ["bldrx"]
+files = ["bldrx", "scripts/verify_coverage.py"]
+strict = true
+warn_unused_configs = true
+warn_unreachable = true
+disallow_any_generics = true
+no_implicit_reexport = true
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers --strict-config"
+
+[tool.coverage.run]
+source = ["bldrx"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = false
+exclude_lines = []

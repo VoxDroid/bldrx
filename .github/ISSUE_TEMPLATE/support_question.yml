@@ -34,7 +34,7 @@ body:
       placeholder: |
         - OS: e.g., Windows 11
         - Python: e.g., 3.11
-        - bldrx version: e.g., 0.1.0
+        - bldrx version: e.g., 1.0.0
         - What you tried: e.g., `bldrx preview-template ...`
     validations:
       required: false

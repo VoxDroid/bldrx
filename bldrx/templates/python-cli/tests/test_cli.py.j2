@@ -1,0 +1,14 @@
+"""CLI smoke tests for {{ project_name }}."""
+
+from __future__ import annotations
+
+from click.testing import CliRunner
+
+from {{ package_name }}.cli import main
+
+
+def test_main_greets_default() -> None:
+    runner = CliRunner()
+    result = runner.invoke(main, [])
+    assert result.exit_code == 0
+    assert "Hello, world!" in result.output

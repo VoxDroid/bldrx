@@ -1,0 +1,19 @@
+schema_version = 1
+
+[template]
+name = "docker"
+version = "1.0.0"
+description = "Multi-stage non-root Python Dockerfile and .dockerignore."
+category = "infra"
+tags = ["docker", "container", "security"]
+
+[options]
+default_merge_mode = "overwrite"
+
+[vars.project_name]
+description = "Project display name"
+default = "my-project"
+
+[vars.python_version]
+description = "Target Python version"
+default = "3.11"

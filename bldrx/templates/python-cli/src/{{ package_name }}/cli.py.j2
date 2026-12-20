@@ -1,0 +1,16 @@
+"""Command-line interface for {{ project_name }}."""
+
+from __future__ import annotations
+
+import click
+
+
+@click.command()
+@click.option("--name", default="world", help="Recipient name.")
+def main(name: str) -> None:
+    """Entry point for {{ project_name }}."""
+    click.echo(f"Hello, {name}!")
+
+
+if __name__ == "__main__":
+    main()

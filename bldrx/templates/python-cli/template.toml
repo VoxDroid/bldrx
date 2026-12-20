@@ -1,0 +1,31 @@
+schema_version = 1
+
+[template]
+name = "python-cli"
+version = "1.0.0"
+description = "Modern Python 3.11+ CLI package with PEP 621 pyproject.toml, ruff, and pytest."
+category = "scaffold"
+tags = ["python", "cli", "pyproject", "pytest", "ruff"]
+
+[options]
+default_merge_mode = "overwrite"
+
+[vars.project_name]
+description = "Distribution name for the Python project"
+default = "my-cli"
+
+[vars.package_name]
+description = "Importable Python package identifier"
+default = "my_cli"
+
+[vars.author]
+description = "Project author or maintainer name"
+default = "Project Maintainers"
+
+[vars.description]
+description = "Short project summary"
+default = "Managed project"
+
+[vars.python_version]
+description = "Target Python version"
+default = "3.11"

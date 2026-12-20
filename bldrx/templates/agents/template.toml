@@ -1,0 +1,15 @@
+schema_version = 1
+
+[template]
+name = "agents"
+version = "1.0.0"
+description = "Standardized AGENTS.md guidelines for automated coding agents."
+category = "governance"
+tags = ["agents", "ai", "guidelines"]
+
+[options]
+default_merge_mode = "marker"
+
+[vars.project_name]
+description = "Project display name"
+default = "my-project"

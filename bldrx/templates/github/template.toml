@@ -1,0 +1,23 @@
+schema_version = 1
+
+[template]
+name = "github"
+version = "1.0.0"
+description = "GitHub community health files: CODEOWNERS, PR template, Dependabot, SECURITY, and YAML issue forms."
+category = "governance"
+tags = ["github", "community", "security", "dependabot"]
+
+[options]
+default_merge_mode = "overwrite"
+
+[vars.email]
+description = "Maintainer contact email"
+default = "maintainers@example.com"
+
+[vars.github_org]
+description = "GitHub organization or username"
+default = "your-org"
+
+[vars.project_name]
+description = "Project display name"
+default = "my-project"

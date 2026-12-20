@@ -1,0 +1,15 @@
+schema_version = 1
+
+[template]
+name = "ci-go"
+version = "1.0.0"
+description = "GitHub Actions CI workflow for Go with vet and race-enabled tests."
+category = "ci"
+tags = ["ci", "github-actions", "go"]
+
+[options]
+default_merge_mode = "overwrite"
+
+[vars.go_version]
+description = "Target Go version"
+default = "1.24"

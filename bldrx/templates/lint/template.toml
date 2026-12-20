@@ -1,0 +1,11 @@
+schema_version = 1
+
+[template]
+name = "lint"
+version = "1.0.0"
+description = "ESLint 9 flat config, Prettier, Ruff, and EditorConfig baseline."
+category = "quality"
+tags = ["lint", "eslint", "prettier", "ruff", "editorconfig"]
+
+[options]
+default_merge_mode = "overwrite"

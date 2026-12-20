@@ -1,6 +1,8 @@
-recursive-include bldrx/templates *
-include README.md
-include PROJECT_OUTLINE.md
-include requirements.txt
-include pyproject.toml
 include LICENSE
+include README.md
+include CHANGELOG.md
+include SECURITY.md
+include bldrx/py.typed
+recursive-include bldrx/templates *
+global-exclude __pycache__ *.py[cod] .DS_Store
+global-exclude .ruff_cache

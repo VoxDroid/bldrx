@@ -1,4 +1,4 @@
-"""Render the 1280x640 social preview at 2x supersampling with JetBrainsMono Nerd Font."""
+"""Render the 1600x800 high-readability social preview at 2x supersampling."""
 
 from __future__ import annotations
 
@@ -17,10 +17,15 @@ OUT_DOCS = ROOT / "docs" / "assets" / "social_preview.png"
 
 
 def _resolve_ttf_dir(tmp_dir: Path) -> Path:
+    weights = ("Regular", "Medium", "SemiBold", "Bold")
     env_dir = os.environ.get("BLDRX_FONT_DIR")
-    if env_dir and Path(env_dir).is_dir():
-        return Path(env_dir)
-    for weight in ("Regular", "Medium", "SemiBold", "Bold"):
+    if env_dir:
+        candidate = Path(env_dir)
+        if candidate.is_dir() and all(
+            (candidate / f"JetBrainsMonoNerdFont-{w}.ttf").is_file() for w in weights
+        ):
+            return candidate
+    for weight in weights:
         woff2 = WOFF2_DIR / f"JetBrainsMonoNerdFont-{weight}.woff2"
         ttf = tmp_dir / f"JetBrainsMonoNerdFont-{weight}.ttf"
         font = TTFont(str(woff2))
@@ -36,114 +41,129 @@ def main() -> None:
         def load_font(weight: str, size: int) -> ImageFont.FreeTypeFont:
             return ImageFont.truetype(str(font_dir / f"JetBrainsMonoNerdFont-{weight}.ttf"), size)
 
-        w, h = 2560, 1280
-        img = Image.new("RGBA", (w, h), "#F5F5F7")
+        # 2x supersampled canvas -> downsampled cleanly to 1600x800 (2:1 GitHub social ratio)
+        w, h = 3200, 1600
+        img = Image.new("RGBA", (w, h), "#F7F6F2")
         draw = ImageDraw.Draw(img)
 
-        # Subtle architectural hairline grid
-        grid_color = (226, 232, 240, 180)
+        # Architectural hairline grid
+        grid_color = (214, 211, 203, 180)
         for x in range(160, w, 160):
             draw.line([(x, 0), (x, h)], fill=grid_color, width=2)
         for y in range(160, h, 160):
             draw.line([(0, y), (w, y)], fill=grid_color, width=2)
 
-        # Main elevated white card with crisp hairline border
-        pad = 96
-        draw.rounded_rectangle(
-            [pad, pad, w - pad, h - pad],
-            radius=44,
+        # Outer structural ink frame + hardware orange top accent bar
+        frame_pad = 56
+        draw.rectangle(
+            [frame_pad, frame_pad, w - frame_pad, h - frame_pad],
             fill="#FFFFFF",
-            outline="#D2D2D7",
-            width=3,
+            outline="#0F172A",
+            width=8,
         )
+        draw.rectangle([frame_pad, frame_pad, w - frame_pad, frame_pad + 22], fill="#F97316")
 
-        # Left column: Blender 2D outlined emblem
-        logo = Image.open(LOGO_PATH).convert("RGBA").resize((460, 460), Image.Resampling.LANCZOS)
-        img.alpha_composite(logo, (200, 260))
+        # Vertical hairline divider separating emblem bay from specification column
+        div_x = 960
+        draw.line([(div_x, frame_pad + 22), (div_x, h - frame_pad)], fill="#D6D3CB", width=4)
 
-        # Version pill under logo (mathematically centered)
-        f_pill = load_font("SemiBold", 34)
-        pill_box = (248, 770, 612, 842)
-        draw.rounded_rectangle(
-            list(pill_box), radius=36, fill="#F5F5F7", outline="#D2D2D7", width=2
-        )
-        pill_cx = (pill_box[0] + pill_box[2]) / 2.0
-        pill_cy = (pill_box[1] + pill_box[3]) / 2.0
-        draw.text((pill_cx, pill_cy), "v1.0.0  MIT", font=f_pill, fill="#1D1D1F", anchor="mm")
+        # Left column: Large Blender 2D outlined emblem (700x700 at 2x -> 350x350 final)
+        logo = Image.open(LOGO_PATH).convert("RGBA").resize((700, 700), Image.Resampling.LANCZOS)
+        logo_x = frame_pad + (div_x - frame_pad - 700) // 2
+        logo_y = 240
+        img.alpha_composite(logo, (logo_x, logo_y))
 
-        # Right column: Crisp typography
-        rx = 760
-        f_eyebrow = load_font("SemiBold", 32)
-        f_title = load_font("Bold", 132)
-        f_sub = load_font("Regular", 44)
-        f_code = load_font("Medium", 36)
-        f_tag = load_font("Medium", 30)
-
+        # Bold high-contrast version block below logo
+        f_badge = load_font("Bold", 54)
+        f_meta = load_font("SemiBold", 44)
+        badge_box = [logo_x + 20, 1015, logo_x + 680, 1130]
+        draw.rectangle(badge_box, fill="#0F172A")
         draw.text(
-            (rx, 200), "DETERMINISTIC REPOSITORY INFRASTRUCTURE", font=f_eyebrow, fill="#0066CC"
-        )
-        draw.text((rx, 258), "bldrx", font=f_title, fill="#1D1D1F")
-        draw.text(
-            (rx, 430), "Inject, diff, verify, and sync reusable CI/CD,", font=f_sub, fill="#424245"
+            ((badge_box[0] + badge_box[2]) / 2.0, (badge_box[1] + badge_box[3]) / 2.0),
+            "v1.0.0  ·  MIT",
+            font=f_badge,
+            fill="#F8FAFC",
+            anchor="mm",
         )
         draw.text(
-            (rx, 492), "lint, license, and project templates cleanly.", font=f_sub, fill="#424245"
+            ((badge_box[0] + badge_box[2]) / 2.0, 1210),
+            "PYTHON 3.11+",
+            font=f_meta,
+            fill="#475569",
+            anchor="mm",
         )
 
-        # Crisp dark terminal preview strip
-        term_box = [rx, 595, w - 180, 885]
-        draw.rounded_rectangle(term_box, radius=24, fill="#0F172A", outline="#1E293B", width=3)
+        # Right column: Oversized, unmistakable typography
+        rx = div_x + 110
+        f_eyebrow = load_font("Bold", 48)
+        f_title = load_font("Bold", 232)
+        f_sub = load_font("Medium", 66)
+        f_code = load_font("Medium", 48)
+        f_spec = load_font("Bold", 44)
+
         draw.text(
-            (rx + 42, 636),
+            (rx, 160),
+            "DETERMINISTIC REPO INFRASTRUCTURE",
+            font=f_eyebrow,
+            fill="#C2410C",
+        )
+        draw.text((rx - 8, 224), "bldrx", font=f_title, fill="#0F172A")
+        draw.text(
+            (rx, 505),
+            "Inject, diff, and sync reusable CI/CD,",
+            font=f_sub,
+            fill="#334155",
+        )
+        draw.text(
+            (rx, 592),
+            "lint, license, and project templates.",
+            font=f_sub,
+            fill="#334155",
+        )
+
+        # High-contrast engineering terminal block (no macOS traffic lights)
+        term_box = [rx, 735, w - frame_pad - 96, 1170]
+        draw.rectangle(term_box, fill="#0F172A", outline="#0F172A", width=4)
+        draw.rectangle([term_box[0], term_box[1], term_box[0] + 18, term_box[3]], fill="#F97316")
+
+        tx = rx + 62
+        draw.text(
+            (tx, 795),
             "$ bldrx inject --templates ci-python,github,agents",
             font=f_code,
             fill="#F8FAFC",
         )
+        draw.text((tx, 895), "  CREATE  .github/workflows/ci.yml", font=f_code, fill="#38BDF8")
+        draw.text((tx, 975), "  CREATE  AGENTS.md   +   SECURITY.md", font=f_code, fill="#38BDF8")
         draw.text(
-            (rx + 42, 706),
-            "  CREATE   .github/workflows/ci.yml  (ci-python)",
-            font=f_code,
-            fill="#38BDF8",
-        )
-        draw.text(
-            (rx + 42, 766),
-            "  CREATE   AGENTS.md                 (agents)",
-            font=f_code,
-            fill="#38BDF8",
-        )
-        draw.text(
-            (rx + 42, 822), "$ bldrx check --diff  ->  CLEAN (exit 0)", font=f_code, fill="#F97316"
+            (tx, 1068), "$ bldrx check --diff  ->  CLEAN (exit 0)", font=f_code, fill="#FDBA74"
         )
 
-        # Bottom capability pills (mathematically centered vertically)
-        pills = [
-            "100% L/B/R/F Tested",
-            "SHA-256 + HMAC Manifests",
-            "Transactional Rollback",
-            "Python 3.11+",
+        # Bottom hairline-separated specification bar
+        spec_y = 1280
+        draw.line([(rx, spec_y - 36), (w - frame_pad - 96, spec_y - 36)], fill="#D6D3CB", width=4)
+        specs = [
+            ("100% L/B/R/F", "#0F172A"),
+            ("SHA-256 LOCK", "#0F172A"),
+            ("ATOMIC ROLLBACK", "#0F172A"),
         ]
-        px = rx
-        py = 948
-        ph = 66
-        for label in pills:
-            bbox = draw.textbbox((0, 0), label, font=f_tag)
-            tw = bbox[2] - bbox[0]
-            pw = tw + 52
-            draw.rounded_rectangle(
-                [px, py, px + pw, py + ph], radius=18, fill="#F5F5F7", outline="#D2D2D7", width=2
-            )
-            draw.text(
-                (px + pw / 2.0, py + ph / 2.0), label, font=f_tag, fill="#1D1D1F", anchor="mm"
-            )
-            px += pw + 24
+        col_w = (w - frame_pad - 96 - rx) // 3
+        for idx, (label, color) in enumerate(specs):
+            sx = rx + idx * col_w
+            if idx > 0:
+                draw.line([(sx - 32, spec_y + 4), (sx - 32, spec_y + 72)], fill="#D6D3CB", width=4)
+            draw.text((sx, spec_y + 12), label, font=f_spec, fill=color)
 
-        # Downsample to exact 1280x640
-        final = img.convert("RGB").resize((1280, 640), Image.Resampling.LANCZOS)
+        # Downsample cleanly to 1600x800 (2:1 high-DPI GitHub social preview)
+        final = img.convert("RGB").resize((1600, 800), Image.Resampling.LANCZOS)
         OUT_MAIN.parent.mkdir(parents=True, exist_ok=True)
         OUT_DOCS.parent.mkdir(parents=True, exist_ok=True)
         final.save(OUT_MAIN, optimize=True)
         final.save(OUT_DOCS, optimize=True)
-        print(f"Social preview written: {OUT_MAIN} ({final.size[0]}x{final.size[1]})")
+        print(
+            f"Social preview written: {OUT_MAIN} "
+            f"({final.size[0]}x{final.size[1]}, {OUT_MAIN.stat().st_size} bytes)"
+        )
 
 
 if __name__ == "__main__":

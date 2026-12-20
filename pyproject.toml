@@ -96,3 +96,7 @@ fail_under = 100
 show_missing = true
 skip_covered = false
 exclude_lines = []
+
+[[tool.mypy.overrides]]
+module = ["fontTools.*"]
+ignore_missing_imports = true

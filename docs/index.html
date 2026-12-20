@@ -1,304 +1,468 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>bldrx v1.0.0 — Deterministic Repository Infrastructure</title>
-    <meta
-      name="description"
-      content="Deterministic CLI scaffolder for injecting reusable CI/CD, lint, license, and project templates with drift detection, transactional backups, and SHA-256 manifests."
-    />
-    <meta property="og:title" content="bldrx v1.0.0 — Deterministic Repository Infrastructure" />
-    <meta
-      property="og:description"
-      content="Inject, diff, verify, and sync reusable CI/CD, lint, license, and project templates cleanly."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://voxdroid.github.io/bldrx/" />
-    <meta property="og:image" content="https://voxdroid.github.io/bldrx/assets/social_preview.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://voxdroid.github.io/bldrx/assets/social_preview.png" />
-    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
-    <link rel="icon" type="image/png" href="assets/icons/favicon.png" />
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <link rel="canonical" href="https://voxdroid.github.io/bldrx/">
-  <meta name="twitter:title" content="bldrx — Deterministic Repo Infrastructure & Template Injector">
-  <meta name="twitter:description" content="Scaffold projects, inject reusable CI/CD, lint, and license templates with atomic rollback and drift detection.">
-  <script>
-    (function(){try{var t=localStorage.getItem("bldrx-theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
-  </script>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'self'; form-action 'none';" />
+  <title>bldrx v1.0.0 — Deterministic Repository Infrastructure CLI</title>
+  <meta name="description" content="Deterministic CLI scaffolder for injecting, diffing, verifying, and syncing reusable CI/CD, lint, license, and project templates." />
+  <link rel="canonical" href="https://voxdroid.github.io/bldrx/" />
+  <meta property="og:title" content="bldrx v1.0.0 — Deterministic Repository Infrastructure CLI" />
+  <meta property="og:description" content="Inject, diff, verify, and sync reusable CI/CD, lint, license, and project templates with atomic rollback and 100% L/B/R/F coverage." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://voxdroid.github.io/bldrx/" />
+  <meta property="og:image" content="https://voxdroid.github.io/bldrx/assets/social_preview.png" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="800" />
+  <meta property="og:image:alt" content="bldrx v1.0.0 deterministic repository infrastructure CLI social preview" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="bldrx v1.0.0 — Deterministic Repository Infrastructure CLI" />
+  <meta name="twitter:description" content="Inject, diff, verify, and sync reusable CI/CD, lint, license, and project templates." />
+  <meta name="twitter:image" content="https://voxdroid.github.io/bldrx/assets/social_preview.png" />
+  <meta name="twitter:image:alt" content="bldrx v1.0.0 deterministic repository infrastructure CLI social preview" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/js/app.js" defer></script>
 </head>
-  <body>
+<body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <div id="live-status" class="sr-only" aria-live="polite"></div>
-    <header class="nav">
-      <div class="container nav-inner">
-        <a class="brand" href="#">
-          <img src="assets/icons/logo.png" alt="bldrx logo" />
-          <span>bldrx</span>
-          <span class="version-pill">v1.0.0</span>
-        </a>
-        <nav class="nav-links" aria-label="Primary">
-          <a href="#architecture">Architecture</a>
-          <a href="#catalog">Templates</a>
-          <a href="#builder">.bldrx.toml</a>
-          <a href="#cli">CLI Reference</a>
-          <a href="https://github.com/VoxDroid/bldrx" target="_blank" rel="noopener">GitHub</a>
-        </nav>
-        <div style="display:flex;gap:8px;align-items:center;"><button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme" aria-pressed="false">Dark</button><button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button></div>
+  <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="bldrx home">
+        <img src="assets/icons/logo.png" alt="bldrx logo" width="28" height="28" />
+        <span class="brand-name">bldrx</span>
+        <span class="brand-ver">v1.0.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#pipeline">01 Pipeline</a>
+        <a href="#catalog">02 Catalog</a>
+        <a href="#manifest">03 Manifest</a>
+        <a href="#cli">04 CLI</a>
+        <a href="#verification">05 Spec</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="theme-toggle" class="tool-btn" aria-label="Toggle color theme" aria-pressed="false">Dark</button>
+        <a class="tool-btn tool-btn-accent" href="https://github.com/VoxDroid/bldrx" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu">Menu</button>
       </div>
-      <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
-      <a href="#architecture">Architecture</a>
-      <a href="#catalog">Templates</a>
-      <a href="#builder">Config Builder</a>
-      <a href="#cli">CLI Reference</a>
+    </div>
+    <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+      <a href="#pipeline">01 Pipeline</a>
+      <a href="#catalog">02 Catalog</a>
+      <a href="#manifest">03 Manifest</a>
+      <a href="#cli">04 CLI</a>
+      <a href="#verification">05 Spec</a>
     </nav>
   </header>
 
-    <main id="main-content">
-      <section class="hero">
-        <div class="container hero-grid">
-          <div>
-            <p class="eyebrow">Deterministic CLI Scaffolder</p>
-            <h1>Repository infrastructure, injected cleanly.</h1>
-            <p class="hero-sub">
-              Compose CI/CD workflows, linters, SPDX licenses, Dockerfiles, and starter scaffolds
-              with transactional rollback, drift detection, and SHA-256 manifest verification.
-            </p>
-            <div class="install-bar">
-              <code id="install-cmd">pip install bldrx</code>
-              <button id="copy-install" class="btn-copy" type="button">Copy</button>
+  <main id="main-content" tabindex="-1">
+    <section id="top" class="hero-band">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="eyebrow">00 // DETERMINISTIC REPOSITORY INFRASTRUCTURE</div>
+          <h1 class="hero-title">bldrx</h1>
+          <p class="hero-lead">
+            Inject, diff, verify, and sync reusable CI/CD, lint, license, and project templates
+            through a 2-phase atomic planner with SHA-256 lockfiles and zero hidden side effects.
+          </p>
+
+          <div class="install-box" aria-label="Install command">
+            <div class="install-tabs" role="tablist" aria-label="Package manager">
+              <button type="button" id="pm-tab-pipx" class="install-tab active" role="tab" aria-selected="true" aria-controls="install-panel" tabindex="0" data-pm="pipx">pipx</button>
+              <button type="button" id="pm-tab-uv" class="install-tab" role="tab" aria-selected="false" aria-controls="install-panel" tabindex="-1" data-pm="uv">uv</button>
+              <button type="button" id="pm-tab-pip" class="install-tab" role="tab" aria-selected="false" aria-controls="install-panel" tabindex="-1" data-pm="pip">pip</button>
             </div>
-            <div class="hero-actions">
-              <a class="btn-primary" href="#builder">Build .bldrx.toml</a>
-              <a class="btn-secondary" href="https://github.com/VoxDroid/bldrx" target="_blank" rel="noopener">
-                View on GitHub
-              </a>
+            <div id="install-panel" class="install-cmd-row" role="tabpanel" aria-labelledby="pm-tab-pipx">
+              <code id="install-cmd">pipx install bldrx</code>
+              <button type="button" id="install-copy" class="copy-btn">Copy</button>
             </div>
           </div>
 
-          <div class="terminal-card" aria-label="Interactive CLI simulator">
-            <div class="terminal-head">
-              <div class="terminal-dots" aria-hidden="true">
-                <span></span><span></span><span></span>
-              </div>
-              <span>bldrx v1.0.0 — Interactive Simulator</span>
+          <div class="spec-strip" aria-label="Key metrics">
+            <div class="spec-cell">
+              <span class="spec-val">100.00%</span>
+              <span class="spec-key">L/B/R/F Coverage</span>
             </div>
-            <div id="sim-tabs" class="terminal-tabs" role="tablist" aria-label="CLI simulation modes">
-              <button id="tab-inject" class="term-tab active" role="tab" aria-selected="true" aria-controls="sim-panel" data-tab="inject" type="button">inject</button>
-              <button id="tab-check" class="term-tab" role="tab" aria-selected="false" aria-controls="sim-panel" data-tab="check" type="button">check --diff</button>
-              <button id="tab-manifest" class="term-tab" role="tab" aria-selected="false" aria-controls="sim-panel" data-tab="manifest" type="button">manifest verify</button>
-              <button id="tab-restore" class="term-tab" role="tab" aria-selected="false" aria-controls="sim-panel" data-tab="restore" type="button">backups restore</button>
+            <div class="spec-cell">
+              <span class="spec-val">11</span>
+              <span class="spec-key">Built-in Templates</span>
             </div>
-            <pre id="sim-panel" class="terminal-body" role="tabpanel" aria-labelledby="tab-inject"></pre>
-          </div>
-        </div>
-      </section>
-
-      <section id="architecture" class="section">
-        <div class="container">
-          <div class="section-header">
-            <h2>Engineered for deterministic automation.</h2>
-            <p>
-              Every write is planned read-only first, staged atomically, backed up before mutation,
-              and recorded in a SHA-256 lockfile.
-            </p>
-          </div>
-          <div class="bento">
-            <article class="card span-7">
-              <p class="card-kicker">Transactional Writes</p>
-              <h3>4-phase stage, backup, commit, and automatic rollback</h3>
-              <p>
-                Existing files are snapshotted into <code>.bldrx/backups/&lt;timestamp&gt;</code> before
-                any write occurs. If any file write fails mid-run, every modified or created file is
-                rolled back cleanly.
-              </p>
-            </article>
-            <article class="card span-5">
-              <p class="card-kicker">Drift Detection</p>
-              <h3>CI-ready exit codes (0 / 1 / 2)</h3>
-              <p>
-                <code>bldrx check</code> compares live repository files against
-                <code>.bldrx.lock.json</code> and returns POSIX exit code <code>2</code> when any
-                managed file drifts or is missing.
-              </p>
-            </article>
-            <article class="card span-4">
-              <p class="card-kicker">6 Merge Modes</p>
-              <h3>Marker-safe updates</h3>
-              <p>
-                Choose <code>overwrite</code>, <code>skip</code>, <code>append</code>,
-                <code>prepend</code>, <code>patch</code>, or comment-aware <code>marker</code>
-                blocks with CRLF preservation.
-              </p>
-            </article>
-            <article class="card span-4">
-              <p class="card-kicker">Security &amp; Provenance</p>
-              <h3>Sandboxed Jinja2 + HMAC manifests</h3>
-              <p>
-                Renders with <code>ImmutableSandboxedEnvironment</code> + <code>StrictUndefined</code>,
-                strict path containment, symlink rejection, and optional HMAC-SHA256 signing.
-              </p>
-            </article>
-            <article class="card span-4">
-              <p class="card-kicker">Quality Gate</p>
-              <h3>Exact 100.00% L/B/R/F coverage</h3>
-              <p>
-                Verified across Lines, Branches, Regions, and Functions with zero pragma exemptions,
-                strict mypy typing, and ruff formatting on every commit.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="catalog" class="section">
-        <div class="container">
-          <div class="section-header">
-            <h2>2026 Template Catalog</h2>
-            <p>
-              11 built-in templates plus 15 full SPDX licenses, all parameterized via
-              <code>template.toml</code> and overrideable from <code>~/.bldrx/templates</code>.
-            </p>
-          </div>
-          <div class="toolbar">
-            <div class="filter-pills">
-              <button class="pill-btn active" data-cat="all" type="button">All (11)</button>
-              <button class="pill-btn" data-cat="scaffold" type="button">Scaffold</button>
-              <button class="pill-btn" data-cat="ci" type="button">CI/CD</button>
-              <button class="pill-btn" data-cat="quality" type="button">Quality</button>
-              <button class="pill-btn" data-cat="infra" type="button">Infra</button>
-              <button class="pill-btn" data-cat="governance" type="button">Governance</button>
-              <button class="pill-btn" data-cat="example" type="button">Example</button>
+            <div class="spec-cell">
+              <span class="spec-val">15</span>
+              <span class="spec-key">SPDX Licenses</span>
             </div>
-            <input
-              id="catalog-search"
-              class="search-input"
-              type="search"
-              placeholder="Filter templates..."
-              aria-label="Filter templates"
-            />
-          </div>
-          <div id="catalog-grid" class="catalog-grid"></div>
-        </div>
-      </section>
-
-      <section id="builder" class="section">
-        <div class="container">
-          <div class="section-header">
-            <h2>Interactive .bldrx.toml Builder</h2>
-            <p>
-              Configure your project's declarative template manifest and download it directly into
-              your repository root.
-            </p>
-          </div>
-          <div class="builder-grid">
-            <div class="card">
-              <div class="form-group">
-                <label for="cfg-name">Project Name</label>
-                <input id="cfg-name" class="form-control" type="text" value="my-service" />
-              </div>
-              <div class="form-group">
-                <label for="cfg-license">SPDX License</label>
-                <select id="cfg-license" class="form-control">
-                  <option value="MIT" selected>MIT</option>
-                  <option value="Apache-2.0">Apache-2.0</option>
-                  <option value="BSD-3-Clause">BSD-3-Clause</option>
-                  <option value="GPL-3.0">GPL-3.0</option>
-                  <option value="ISC">ISC</option>
-                  <option value="MPL-2.0">MPL-2.0</option>
-                  <option value="NONE">None</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="cfg-mode">Default Merge Mode</label>
-                <select id="cfg-mode" class="form-control">
-                  <option value="overwrite" selected>overwrite</option>
-                  <option value="marker">marker</option>
-                  <option value="skip">skip</option>
-                  <option value="append">append</option>
-                  <option value="prepend">prepend</option>
-                  <option value="patch">patch</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Enabled Templates</label>
-                <div class="check-grid">
-                  <label class="check-item"><input class="cfg-tpl" type="checkbox" value="python-cli" checked /> python-cli</label>
-                  <label class="check-item"><input class="cfg-tpl" type="checkbox" value="ci-python" checked /> ci-python</label>
-                  <label class="check-item"><input class="cfg-tpl" type="checkbox" value="github" checked /> github</label>
-                  <label class="check-item"><input class="cfg-tpl" type="checkbox" value="agents" checked /> agents</label>
-                  <label class="check-item"><input class="cfg-tpl" type="checkbox" value="lint" /> lint</label>
-                  <label class="check-item"><input class="cfg-tpl" type="checkbox" value="docker" /> docker</label>
-                </div>
-              </div>
-            </div>
-
-            <div class="code-panel">
-              <div class="code-panel-head">
-                <span>.bldrx.toml</span>
-                <div>
-                  <button id="cfg-copy" class="action-btn" type="button">Copy</button>
-                  <button id="cfg-download" class="action-btn" type="button">Download</button>
-                </div>
-              </div>
-              <pre id="cfg-output"></pre>
+            <div class="spec-cell">
+              <span class="spec-val">3.11+</span>
+              <span class="spec-key">Python Runtime</span>
             </div>
           </div>
         </div>
-      </section>
 
-      <section id="cli" class="section">
-        <div class="container">
-          <div class="section-header">
-            <h2>CLI Command Reference</h2>
-            <p>
-              Pass <code>--json</code> to any command for a deterministic JSON response envelope on
-              <code>stdout</code> and diagnostics on <code>stderr</code>.
-            </p>
+        <div class="hero-right">
+          <div class="workbench" aria-label="Interactive CLI workbench">
+            <div class="workbench-head">
+              <div class="workbench-tabs" role="tablist" aria-label="CLI scenarios">
+                <button type="button" id="wb-tab-inject" class="wb-tab active" role="tab" aria-selected="true" aria-controls="wb-panel" tabindex="0" data-scene="inject">inject</button>
+                <button type="button" id="wb-tab-preview" class="wb-tab" role="tab" aria-selected="false" aria-controls="wb-panel" tabindex="-1" data-scene="preview">preview --diff</button>
+                <button type="button" id="wb-tab-check" class="wb-tab" role="tab" aria-selected="false" aria-controls="wb-panel" tabindex="-1" data-scene="check">check --json</button>
+                <button type="button" id="wb-tab-backups" class="wb-tab" role="tab" aria-selected="false" aria-controls="wb-panel" tabindex="-1" data-scene="backups">backups restore</button>
+              </div>
+              <span id="wb-exit" class="exit-tag exit-ok">EXIT 0</span>
+            </div>
+            <div id="wb-panel" role="tabpanel" aria-labelledby="wb-tab-inject" class="workbench-panel">
+              <pre id="wb-output" class="workbench-body" tabindex="0"></pre>
+            </div>
+            <div class="workbench-foot">
+              <span id="wb-note" class="wb-note">Atomic stage-and-swap transaction with automatic backup snapshot.</span>
+              <button type="button" id="wb-copy" class="dark-btn">Copy Command</button>
+            </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline" class="band">
+      <div class="band-head">
+        <span class="eyebrow">01 // EXECUTION PIPELINE</span>
+        <h2>Two-phase deterministic engine</h2>
+        <p class="band-sub">Every mutation is planned in memory, validated against path and symlink boundaries, staged in a sibling temp directory, and swapped atomically.</p>
+      </div>
+
+      <div class="pipeline-track" role="tablist" aria-label="Execution stages">
+        <button type="button" id="stage-tab-0" class="stage-btn active" role="tab" aria-selected="true" aria-controls="stage-detail" tabindex="0" data-stage="0">
+          <span class="stage-num">01</span>
+          <span class="stage-name">RESOLVE</span>
+          <span class="stage-mod">resolver.py</span>
+        </button>
+        <button type="button" id="stage-tab-1" class="stage-btn" role="tab" aria-selected="false" aria-controls="stage-detail" tabindex="-1" data-stage="1">
+          <span class="stage-num">02</span>
+          <span class="stage-name">RENDER</span>
+          <span class="stage-mod">renderer.py</span>
+        </button>
+        <button type="button" id="stage-tab-2" class="stage-btn" role="tab" aria-selected="false" aria-controls="stage-detail" tabindex="-1" data-stage="2">
+          <span class="stage-num">03</span>
+          <span class="stage-name">PLAN</span>
+          <span class="stage-mod">planner.py</span>
+        </button>
+        <button type="button" id="stage-tab-3" class="stage-btn" role="tab" aria-selected="false" aria-controls="stage-detail" tabindex="-1" data-stage="3">
+          <span class="stage-num">04</span>
+          <span class="stage-name">STAGE</span>
+          <span class="stage-mod">fs.py</span>
+        </button>
+        <button type="button" id="stage-tab-4" class="stage-btn" role="tab" aria-selected="false" aria-controls="stage-detail" tabindex="-1" data-stage="4">
+          <span class="stage-num">05</span>
+          <span class="stage-name">COMMIT</span>
+          <span class="stage-mod">engine.py</span>
+        </button>
+      </div>
+
+      <div class="stage-detail" id="stage-detail" role="tabpanel" aria-labelledby="stage-tab-0">
+        <div class="stage-detail-col">
+          <span class="detail-label">MODULE &amp; CONTRACT</span>
+          <h3 id="stage-title">01 // RESOLVE — Deterministic precedence &amp; alias mapping</h3>
+          <p id="stage-desc"></p>
+        </div>
+        <div class="stage-detail-col">
+          <span class="detail-label">SECURITY &amp; FAILURE INVARIANT</span>
+          <code id="stage-invariant" class="invariant-code"></code>
+          <p id="stage-failure" class="stage-failure"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="band">
+      <div class="band-head">
+        <span class="eyebrow">02 // TEMPLATE &amp; SPDX CATALOG</span>
+        <h2>Built-in templates and license inspector</h2>
+        <p class="band-sub">Select any template to inspect its exact emitted file tree, <code>template.toml</code> variable schema, and runnable CLI command.</p>
+      </div>
+
+      <div class="catalog-toolbar">
+        <label class="sr-only" for="tpl-search">Filter templates</label>
+        <input id="tpl-search" type="search" class="search-input" placeholder="Filter by template name, file, or variable..." autocomplete="off" />
+        <div class="cat-filters" role="group" aria-label="Category filter">
+          <button type="button" class="cat-btn active" data-cat="all">All (11)</button>
+          <button type="button" class="cat-btn" data-cat="scaffold">Scaffold</button>
+          <button type="button" class="cat-btn" data-cat="ci">CI</button>
+          <button type="button" class="cat-btn" data-cat="infra">Infra</button>
+          <button type="button" class="cat-btn" data-cat="governance">Governance</button>
+          <button type="button" class="cat-btn" data-cat="quality">Quality</button>
+          <button type="button" class="cat-btn" data-cat="example">Example</button>
+        </div>
+      </div>
+
+      <div class="explorer">
+        <div class="explorer-list" id="tpl-list" role="listbox" aria-label="Template catalog"></div>
+
+        <div class="explorer-detail" id="tpl-detail">
+          <div class="detail-head">
+            <div>
+              <div class="detail-meta-row">
+                <span id="det-cat" class="mono-tag">scaffold</span>
+                <span id="det-ver" class="mono-tag-muted">v1.0.0</span>
+                <span id="det-count" class="mono-tag-muted">5 files</span>
+              </div>
+              <h3 id="det-name">python-cli</h3>
+              <p id="det-desc" class="det-desc"></p>
+            </div>
+            <div class="detail-actions">
+              <button type="button" id="det-copy-preview" class="tool-btn">Copy Preview</button>
+              <button type="button" id="det-copy-inject" class="tool-btn tool-btn-accent">Copy Inject</button>
+            </div>
+          </div>
+
+          <div class="detail-split">
+            <div class="detail-pane">
+              <span class="detail-label">EMITTED FILE TREE</span>
+              <ul id="det-files" class="file-tree"></ul>
+            </div>
+            <div class="detail-pane">
+              <span class="detail-label">TEMPLATE.TOML VARIABLES</span>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Variable</th>
+                      <th scope="col">Default</th>
+                      <th scope="col">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody id="det-vars"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-cmd">
+            <span class="detail-label">COMMAND</span>
+            <code id="det-cmd"></code>
+          </div>
+        </div>
+      </div>
+
+      <div class="spdx-strip">
+        <div class="spdx-head">
+          <span class="detail-label">15 BUILT-IN FULL-TEXT SPDX LICENSES (CLICK TO COPY COMMAND)</span>
+          <span id="spdx-copied" class="spdx-status"></span>
+        </div>
+        <div id="spdx-grid" class="spdx-grid"></div>
+      </div>
+    </section>
+
+    <section id="manifest" class="band">
+      <div class="band-head">
+        <span class="eyebrow">03 // MANIFEST BUILDER</span>
+        <h2>Generate <code>.bldrx.toml</code> and CLI command</h2>
+        <p class="band-sub">Configure project metadata, templates, merge mode, and SPDX license. Output validates directly against <code>bldrx.config.load_config()</code> (<code>schema_version = 1</code>).</p>
+      </div>
+
+      <div class="manifest-grid">
+        <form id="cfg-form" class="cfg-form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="cfg-project">project.name</label>
+              <input id="cfg-project" type="text" value="acme-service" />
+            </div>
+            <div class="field">
+              <label for="cfg-author">vars.author</label>
+              <input id="cfg-author" type="text" value="Acme Engineering" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="cfg-license">project.license</label>
+              <select id="cfg-license"></select>
+            </div>
+            <div class="field">
+              <label for="cfg-merge">merge.mode</label>
+              <select id="cfg-merge">
+                <option value="overwrite">overwrite</option>
+                <option value="skip">skip</option>
+                <option value="append">append</option>
+                <option value="prepend">prepend</option>
+                <option value="marker">marker</option>
+                <option value="patch">patch</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="cfg-pyver">vars.python_version</label>
+              <select id="cfg-pyver">
+                <option value="3.11">3.11</option>
+                <option value="3.12" selected>3.12</option>
+                <option value="3.13">3.13</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfg-org">vars.github_org</label>
+              <input id="cfg-org" type="text" value="acme-org" />
+            </div>
+          </div>
+
+          <fieldset class="tpl-fieldset">
+            <legend>templates.enabled</legend>
+            <div id="cfg-tpls" class="check-grid"></div>
+          </fieldset>
+        </form>
+
+        <div class="cfg-output-col">
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="panel-filename">.bldrx.toml</span>
+              <div class="panel-actions">
+                <button type="button" id="cfg-copy" class="dark-btn">Copy TOML</button>
+                <button type="button" id="cfg-download" class="dark-btn">Download</button>
+              </div>
+            </div>
+            <pre id="cfg-toml" class="code-panel-body" tabindex="0"></pre>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="panel-filename">CLI EQUIVALENT</span>
+              <div class="panel-actions">
+                <button type="button" id="cfg-copy-cli" class="dark-btn">Copy CLI</button>
+              </div>
+            </div>
+            <pre id="cfg-cli" class="code-panel-body code-panel-compact" tabindex="0"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cli" class="band">
+      <div class="band-head">
+        <span class="eyebrow">04 // CLI &amp; EXIT CONTRACT</span>
+        <h2>15 subcommands and POSIX exit codes</h2>
+        <p class="band-sub">Pass <code>--json</code> before any subcommand for machine-readable envelopes in CI pipelines.</p>
+      </div>
+
+      <div class="cli-grid">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Command</th>
+                <th scope="col">Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>bldrx init</code></td><td>Initialize repository with <code>.bldrx.toml</code></td></tr>
+              <tr><td><code>bldrx new</code></td><td>Create project directory, initialize config, and scaffold</td></tr>
+              <tr><td><code>bldrx inject</code></td><td>Inject one or more templates into an existing repository</td></tr>
+              <tr><td><code>bldrx preview</code></td><td>Plan file operations and unified diffs without writing</td></tr>
+              <tr><td><code>bldrx sync</code></td><td>Re-apply all templates declared in <code>.bldrx.toml</code></td></tr>
+              <tr><td><code>bldrx check</code></td><td>Verify managed files for drift against <code>.bldrx.lock.json</code></td></tr>
+              <tr><td><code>bldrx list</code></td><td>List built-in/user templates or 15 SPDX licenses</td></tr>
+              <tr><td><code>bldrx template</code></td><td>Inspect, install, uninstall, or remove managed templates</td></tr>
+              <tr><td><code>bldrx validate</code></td><td>Validate <code>.bldrx.toml</code> or a template directory</td></tr>
+              <tr><td><code>bldrx manifest</code></td><td>Create and verify SHA-256 / HMAC-SHA256 manifests</td></tr>
+              <tr><td><code>bldrx backups</code></td><td>List and restore atomic transaction backup snapshots</td></tr>
+              <tr><td><code>bldrx catalog</code></td><td>Publish, search, inspect, and remove local catalog items</td></tr>
+              <tr><td><code>bldrx doctor</code></td><td>Inspect runtime environment and template search paths</td></tr>
+              <tr><td><code>bldrx plugin</code></td><td>List, install, and remove hash-pinned opt-in plugins</td></tr>
+              <tr><td><code>bldrx telemetry</code></td><td>Inspect, enable, or disable strictly opt-in local telemetry</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="exit-column">
           <div class="table-wrap">
-            <table>
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th>Command</th>
-                  <th>Aliases</th>
-                  <th>Purpose</th>
+                  <th scope="col">Exit</th>
+                  <th scope="col">Enum</th>
+                  <th scope="col">Condition</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td><code>bldrx init [TARGET]</code></td><td>—</td><td>Write a validated <code>.bldrx.toml</code> configuration.</td></tr>
-                <tr><td><code>bldrx new NAME</code></td><td>—</td><td>Create a new project directory, initialize config, and scaffold templates.</td></tr>
-                <tr><td><code>bldrx inject [TARGET]</code></td><td><code>add</code></td><td>Plan and atomically inject templates with backup and lockfile tracking.</td></tr>
-                <tr><td><code>bldrx preview [TARGET]</code></td><td><code>diff</code></td><td>Simulate planned creates/updates/conflicts with optional unified diffs.</td></tr>
-                <tr><td><code>bldrx check [TARGET]</code></td><td><code>status</code></td><td>Detect drift against <code>.bldrx.lock.json</code> (exits <code>2</code> on drift).</td></tr>
-                <tr><td><code>bldrx sync [TARGET]</code></td><td>—</td><td>Re-apply all templates declared in <code>.bldrx.toml</code>.</td></tr>
-                <tr><td><code>bldrx manifest create|verify</code></td><td>—</td><td>Generate and verify SHA-256 / HMAC-SHA256 integrity manifests.</td></tr>
-                <tr><td><code>bldrx backups list|restore</code></td><td>—</td><td>Inspect and restore transactional backup snapshots.</td></tr>
-                <tr><td><code>bldrx template info|install|uninstall|remove</code></td><td>—</td><td>Inspect, install local/archive templates, or remove tracked files.</td></tr>
-                <tr><td><code>bldrx catalog publish|search|info|remove</code></td><td>—</td><td>Manage a local SHA-256 verified template catalog.</td></tr>
-                <tr><td><code>bldrx plugin list|install|remove</code></td><td>—</td><td>Manage opt-in SHA-256 allowlisted plugins.</td></tr>
-                <tr><td><code>bldrx doctor</code></td><td>—</td><td>Inspect Python/Click/Jinja2 versions and template resolution paths.</td></tr>
+                <tr>
+                  <td><span class="exit-tag exit-ok">0</span></td>
+                  <td><code>ExitCode.OK</code></td>
+                  <td>Operation succeeded, drift check clean, or manifest verified</td>
+                </tr>
+                <tr>
+                  <td><span class="exit-tag exit-err">1</span></td>
+                  <td><code>ExitCode.ERROR</code></td>
+                  <td>Config, template-not-found, security, render, merge, transaction, or plugin error</td>
+                </tr>
+                <tr>
+                  <td><span class="exit-tag exit-drift">2</span></td>
+                  <td><code>ExitCode.DRIFT</code></td>
+                  <td>Managed file drift (<code>check</code>), manifest mismatch, or validation failure</td>
+                </tr>
               </tbody>
             </table>
           </div>
+
+          <div class="security-box">
+            <span class="detail-label">SECURITY BOUNDARIES</span>
+            <ul class="security-list">
+              <li><strong>Path confinement</strong>: All destination paths resolved and verified inside target root; traversal and symlink escapes raise <code>SecurityError</code>.</li>
+              <li><strong>Sandboxed templates</strong>: Rendered via Jinja2 <code>ImmutableSandboxedEnvironment</code> with strict undefined variable checks.</li>
+              <li><strong>Pinned plugins</strong>: External plugins execute only when explicitly allowlisted with matching SHA-256 digests in <code>[plugins.allow]</code>.</li>
+              <li><strong>Zero telemetry by default</strong>: No network calls or background reporting unless explicitly enabled via <code>bldrx telemetry enable</code>.</li>
+            </ul>
+          </div>
         </div>
-      </section>
-    </main>
-
-    <footer>
-      <div class="container footer-inner">
-        <span>bldrx v1.0.0 — MIT License — Built by VoxDroid</span>
-        <span>
-          <a href="https://github.com/VoxDroid/bldrx" target="_blank" rel="noopener">Repository</a>
-          &middot;
-          <a href="https://pypi.org/project/bldrx/" target="_blank" rel="noopener">PyPI</a>
-          &middot;
-          <a href="https://github.com/VoxDroid/bldrx/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
-        </span>
       </div>
-    </footer>
+    </section>
 
-    <script src="assets/js/app.js"></script>
-  </body>
+    <section id="verification" class="band band-last">
+      <div class="band-head">
+        <span class="eyebrow">05 // VERIFICATION LEDGER</span>
+        <h2>Exact 100.00% coverage across every metric</h2>
+        <p class="band-sub">Enforced on Python 3.11, 3.12, and 3.13 by <code>scripts/verify_coverage.py</code> with zero <code># pragma: no cover</code>, <code># type: ignore</code>, or <code># noqa</code> in <code>bldrx/</code>.</p>
+      </div>
+
+      <div class="cov-ledger">
+        <div class="cov-cell">
+          <span class="cov-label">LINES</span>
+          <span class="cov-pct">100.00%</span>
+          <span class="cov-ratio">1840 / 1840</span>
+        </div>
+        <div class="cov-cell">
+          <span class="cov-label">BRANCHES</span>
+          <span class="cov-pct">100.00%</span>
+          <span class="cov-ratio">518 / 518</span>
+        </div>
+        <div class="cov-cell">
+          <span class="cov-label">REGIONS</span>
+          <span class="cov-pct">100.00%</span>
+          <span class="cov-ratio">381 / 381</span>
+        </div>
+        <div class="cov-cell">
+          <span class="cov-label">FUNCTIONS</span>
+          <span class="cov-pct">100.00%</span>
+          <span class="cov-ratio">150 / 150</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <strong>bldrx v1.0.0</strong>
+        <span>MIT License</span>
+        <span>Python 3.11+</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/VoxDroid/bldrx" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/VoxDroid/bldrx/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a>
+        <a href="https://github.com/VoxDroid/bldrx/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="https://github.com/VoxDroid/bldrx/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+      </div>
+    </div>
+  </footer>
+</body>
 </html>

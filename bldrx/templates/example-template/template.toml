@@ -1,0 +1,23 @@
+schema_version = 1
+
+[template]
+name = "example-template"
+version = "1.0.0"
+description = "Minimal custom template starter demonstrating Jinja2 variables and template.toml."
+category = "example"
+tags = ["starter", "custom"]
+
+[options]
+default_merge_mode = "overwrite"
+
+[vars.author]
+description = "Project author or organization"
+default = "Project Maintainers"
+
+[vars.project_name]
+description = "Project display name"
+default = "my-project"
+
+[vars.year]
+description = "Copyright year"
+default = "2026"

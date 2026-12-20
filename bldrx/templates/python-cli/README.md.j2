@@ -1,7 +1,11 @@
-# {{project_name}}
+# {{ project_name }}
 
-A Python CLI scaffolded by bldrx.
+{{ description }}
 
-## Author
+## Development
 
-{{author_name}} ({{email}})
+```bash
+uv pip install -e ".[dev]"
+pytest
+ruff check .
+```

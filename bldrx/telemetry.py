@@ -1,102 +1,67 @@
+"""Strictly opt-in local JSONL telemetry."""
+
+from __future__ import annotations
+
 import json
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional
+
+from bldrx.fs import atomic_write_bytes
 
 
-def _default_telemetry_file() -> Path:
-    if os.name == "nt":
-        appdata = os.getenv("APPDATA") or Path.home()
-        return Path(appdata) / "bldrx" / "telemetry.log"
-    return Path.home() / ".bldrx" / "telemetry.log"
+def telemetry_dir() -> Path:
+    """Return the directory storing telemetry state (respects BLDRX_HOME)."""
+    home = os.environ.get("BLDRX_HOME")
+    return Path(home).resolve() if home else (Path.home() / ".bldrx").resolve()
 
 
-class Telemetry:
-    """Simple opt-in telemetry helper.
-
-    Behavior:
-    - Disabled by default. Opt-in by setting BLDRX_ENABLE_TELEMETRY=1 or via CLI helper.
-    - Writes newline-delimited JSON events to a local telemetry log file by default.
-    - If BLDRX_TELEMETRY_ENDPOINT is set, attempts to POST JSON events to that endpoint (best-effort; failures are ignored).
-    """
-
-    def __init__(self, enabled: Optional[bool] = None, logfile: Optional[Path] = None):
-        env = os.getenv("BLDRX_ENABLE_TELEMETRY")
-        if enabled is None:
-            self.enabled = env == "1"
-        else:
-            self.enabled = bool(enabled)
-        self.logfile = Path(logfile) if logfile else _default_telemetry_file()
-        # allow endpoint override (if provided, do best-effort POST)
-        self.endpoint = os.getenv("BLDRX_TELEMETRY_ENDPOINT")
-
-    def enable(self):
-        os.environ["BLDRX_ENABLE_TELEMETRY"] = "1"
-        self.enabled = True
-        return True
-
-    def disable(self):
-        os.environ.pop("BLDRX_ENABLE_TELEMETRY", None)
-        self.enabled = False
-        return True
-
-    def status(self):
-        return {
-            "enabled": self.enabled,
-            "endpoint": self.endpoint,
-            "logfile": str(self.logfile),
-        }
-
-    def track_event(self, event: str, payload: Optional[dict] = None) -> bool:
-        if not self.enabled:
-            return False
-        payload = payload or {}
-        record = {
-            "event": event,
-            "payload": payload,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
-        }
-        try:
-            self.logfile.parent.mkdir(parents=True, exist_ok=True)
-            with self.logfile.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(record, separators=(",", ":")) + "\n")
-        except Exception:
-            # best-effort: never raise from telemetry
-            return False
-        # optionally send to endpoint (best-effort)
-        if self.endpoint:
-            try:
-                import urllib.request
-
-                req = urllib.request.Request(
-                    self.endpoint,
-                    data=json.dumps(record).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                )
-                with urllib.request.urlopen(req, timeout=5):
-                    pass
-            except Exception:
-                # ignore network failures
-                pass
-        return True
+def _state_file(root: Path | None = None) -> Path:
+    base = root if root is not None else telemetry_dir()
+    return base / "telemetry.json"
 
 
-# module-level convenience instance
-_default = Telemetry()
+def _log_file(root: Path | None = None) -> Path:
+    base = root if root is not None else telemetry_dir()
+    return base / "telemetry.jsonl"
 
 
-def enable():
-    return _default.enable()
+def is_enabled(*, root: Path | None = None) -> bool:
+    """Return True only if the user explicitly opted in to local telemetry."""
+    state = _state_file(root)
+    if not state.is_file():
+        return False
+    try:
+        raw = json.loads(state.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    return bool(isinstance(raw, dict) and raw.get("enabled") is True)
 
 
-def disable():
-    return _default.disable()
+def set_enabled(enabled: bool, *, root: Path | None = None) -> Path:
+    """Enable or disable opt-in local telemetry."""
+    state = _state_file(root)
+    payload = json.dumps({"enabled": enabled}, indent=2) + "\n"
+    atomic_write_bytes(state, payload.encode("utf-8"))
+    return state
 
 
-def status():
-    return _default.status()
-
-
-def track_event(event, payload=None):
-    return _default.track_event(event, payload)
+def record_event(
+    event: str,
+    details: dict[str, object] | None = None,
+    *,
+    root: Path | None = None,
+) -> bool:
+    """Append an event to local telemetry.jsonl if telemetry is enabled."""
+    if not is_enabled(root=root):
+        return False
+    entry = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "event": event,
+        "details": details or {},
+    }
+    log = _log_file(root)
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(entry, sort_keys=True) + "\n")
+    return True

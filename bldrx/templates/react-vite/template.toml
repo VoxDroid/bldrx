@@ -1,0 +1,19 @@
+schema_version = 1
+
+[template]
+name = "react-vite"
+version = "1.0.0"
+description = "Vite + React 19 + TypeScript frontend starter."
+category = "scaffold"
+tags = ["react", "vite", "typescript", "frontend"]
+
+[options]
+default_merge_mode = "overwrite"
+
+[vars.project_name]
+description = "Application name"
+default = "react-app"
+
+[vars.description]
+description = "Short project summary"
+default = "Managed project"

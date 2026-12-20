@@ -1,0 +1,11 @@
+schema_version = 1
+
+[template]
+name = "ci-python"
+version = "1.0.0"
+description = "GitHub Actions CI workflow for Python with uv, ruff, mypy, and pytest."
+category = "ci"
+tags = ["ci", "github-actions", "python", "uv", "pytest"]
+
+[options]
+default_merge_mode = "overwrite"

@@ -1,0 +1,15 @@
+schema_version = 1
+
+[template]
+name = "ci-node"
+version = "1.0.0"
+description = "GitHub Actions CI workflow for Node 24 with npm ci, build, and test."
+category = "ci"
+tags = ["ci", "github-actions", "node"]
+
+[options]
+default_merge_mode = "overwrite"
+
+[vars.node_version]
+description = "Target Node.js major version"
+default = "24"

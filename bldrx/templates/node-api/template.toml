@@ -1,0 +1,23 @@
+schema_version = 1
+
+[template]
+name = "node-api"
+version = "1.0.0"
+description = "Node 24 ESM + TypeScript HTTP service with native node:test runner."
+category = "scaffold"
+tags = ["node", "typescript", "api", "esm"]
+
+[options]
+default_merge_mode = "overwrite"
+
+[vars.project_name]
+description = "Node package name"
+default = "node-service"
+
+[vars.node_version]
+description = "Target Node.js major version"
+default = "24"
+
+[vars.description]
+description = "Short project summary"
+default = "Managed project"

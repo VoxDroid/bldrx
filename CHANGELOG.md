@@ -19,6 +19,6 @@ All notable changes to `bldrx` are documented in this file.
 - Modernized all 11 built-in templates (`python-cli`, `node-api`, `react-vite`, `ci-python`, `ci-node`, `ci-go`, `lint`, `docker`, `github`, `agents`, `example-template`) with `template.toml` metadata, plus all 15 full SPDX licenses.
 
 ### Brand, Docs & Quality Gate
-- Redesigned project icon via Blender 3.4.1 headless (2D outlined emblem + matching SVG) and 1280x640 social preview.
-- Launched Apple-grade GitHub Pages documentation site with self-hosted JetBrainsMono Nerd Font, interactive simulator, searchable template catalog, and `.bldrx.toml` builder.
+- Redesigned project icon via Blender 3.4.1 headless (2D outlined emblem + matching SVG) and 2x-supersampled `1600x800` social preview.
+- Launched hairline-canvas GitHub Pages documentation site with self-hosted JetBrainsMono Nerd Font, interactive 4-scenario CLI workbench, 5-stage pipeline explorer, searchable 11-template catalog, 15-license SPDX grid, and `.bldrx.toml` builder.
 - Enforced exact 100.00% Line, Branch, Region, and Function coverage in CI via `scripts/verify_coverage.py`.
